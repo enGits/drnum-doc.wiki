@@ -1,0 +1,296 @@
+\documentclass[english,11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{ucs}
+\usepackage[utf8x]{inputenc}
+\makeatletter
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{amssymb}
+\usepackage{calc,layouts}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xspace}
+%\usepackage{color}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{ifthen}
+\usepackage{boxedminipage}
+\usepackage{lastpage}
+\usepackage{setspace}
+%\usepackage{natbib}
+\usepackage{ulem}
+\usepackage{subfigure}
+\usepackage{eurosym}
+\usepackage{colortbl}
+\usepackage{soul}
+\usepackage{framed}
+\usepackage{afterpage}
+\usepackage{eukdate}
+\usepackage{listings}
+\usepackage{xspace}
+\usepackage[bordercolor=white,backgroundcolor=gray!30,linecolor=black,colorinlistoftodos]{todonotes}
+\usepackage[german,english]{babel}
+\usepackage{rotating}
+
+
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\setlength\textheight{240mm}
+\setlength\textwidth{155mm}
+\setlength\evensidemargin{15mm}
+\setlength\oddsidemargin{15mm}
+\setlength\topmargin{-15mm}
+\setlength\headheight{15mm}
+\setlength\parindent{0mm}
+\setlength\parskip{2mm}
+
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand*\familydefault{\sfdefault}
+\linespread{1.3}
+\selectfont
+
+\setcounter{secnumdepth}{4}
+
+\titleformat{\section}{\LARGE \bf}{\hspace{-20mm}\parbox[b]{20mm}{\thesection}}{0mm}{}
+\titleformat{\subsection}{\Large \bf}{\hspace{-20mm}\parbox[b]{20mm}{\thesubsection}}{0mm}{}
+\titleformat{\subsubsection}{\bf\fontsize{13}{0}\selectfont}{\hspace{-20mm}\parbox[b]{20mm}{\thesubsubsection}}{0mm}{}
+\titleformat{\paragraph}{\bf\fontsize{12}{0}\selectfont}{\hspace{-20mm}\parbox[b]{20mm}{\theparagraph}}{0mm}{}
+\titleformat{\subparagraph}{\bf}{\hspace{-20mm}\parbox[b]{20mm}{\thesubparagraph}}{10mm}{}
+
+\titlespacing*{\paragraph}{0mm}{4mm}{0mm}
+\titlespacing*{\subparagraph}{0mm}{1mm}{0mm}
+
+\renewcommand\l@section{\vspace{3mm}\bfseries\@dottedtocline{1}{0mm}{10mm}}
+\renewcommand\l@subsection{\normalfont\@dottedtocline{2}{0mm}{15mm}}
+\renewcommand\l@subsubsection{\normalfont\@dottedtocline{2}{0mm}{20mm}}
+%\renewcommand\bibsection{\section{\refname}}
+
+\newcommand\engitshint{}
+
+\newcommand\makeengitstitle
+{
+  \pagestyle{empty}
+
+  \hspace{0mm}
+  \begin{minipage}[t]{130mm}
+    {
+      \vspace{3mm}
+      \begin{center}
+        \includegraphics[width=75mm]{../logo_engits.png}\\
+        \vspace{5mm}
+        \includegraphics[width=50mm]{../logo_numrax.png}
+        $~$\\
+        \vspace{10mm}
+        \large
+        \vspace{3mm}$~$\\
+      \end{center}
+    }
+  \end{minipage}
+
+  \begin{minipage}[c][100mm][c]{130mm}
+    \begin{center}
+      {
+        \begin{spacing}{1.5}
+          \bf
+          \Huge
+          \engitstitle
+        \end{spacing}
+        {\color{red}{\bf \Large \engitshint}}
+      }
+    \end{center}
+  \end{minipage}
+  \\
+  \begin{minipage}{140mm}
+    \hspace{-10mm}
+    \begin{tabular}{|p{2cm}|p{125mm}|}
+      \hline
+      \iflanguage{english}{date}{}
+      \iflanguage{german}{Datum}{}
+      & \engitsdate \\
+      \hline
+      \iflanguage{english}{version & \engitsversion \\}{}
+      \iflanguage{german}{Version & \ifthenelse{\equal{\engitsversion}{draft}}{Entwurf}{\engitsversion} \\}{}
+      \hline
+    \end{tabular}
+  \end{minipage}
+  \clearpage
+  \pagestyle{fancy}
+}
+
+\makeatletter
+\newcommand{\approval}
+{
+\hspace{-20mm}
+\begin{minipage}[b]{155mm}
+  \vspace{10mm}
+  \center{\LARGE \bf \it
+    \iflanguage{english}{Signatures}{}
+    \iflanguage{german}{Unterschriften}{}
+  }\\
+  \vspace{10mm}
+  \begin{tabular}{|p{25mm}|p{30mm}|p{30mm}|p{70mm}|}
+    \hline
+    \iflanguage{english}{{\bf name}}{}
+    \iflanguage{german}{{\bf Name}}{}
+    &
+    \iflanguage{english}{{\bf function}}{}
+    \iflanguage{german}{{\bf Funktion}}{}
+    &
+    \iflanguage{english}{{\bf date}}{}
+    \iflanguage{german}{{\bf Datum}}{}
+    &
+    \iflanguage{english}{{\bf signature}}{}
+    \iflanguage{german}{{\bf Unterschrift}}{}
+    \\
+    \hline
+}
+
+\newcommand{\approvalline}[2]
+{
+  & & & \\
+  #1 & #2 & & \\
+  & & & \\
+  \hline
+}
+
+\newcommand{\approvalend}
+{
+  \end{tabular}
+\end{minipage}
+\clearpage
+}
+\makeatother
+
+%\newenvironment{engitsstandard}{\setlength\parskip{2mm}}{\setlength\parskip{2mm}}
+\newenvironment{engitstoc}{\setlength\parskip{0mm}}{\setlength\parskip{2mm}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhfoffset{0mm}
+\fancyhfoffset[LO,LE]{20mm}
+\fancyhead[LE,LO]{
+}
+\fancyhead[RE,RO]{
+  \small
+  \begin{minipage}[b]{12cm}
+    \begin{flushright}
+      {\bf\engitstitlesmall} \\
+      {\color{red} \bf \engitshint}\hspace{10mm}
+      \iflanguage{english}{version \engitsversion, }{}
+      \iflanguage{german}{Version \ifthenelse{\equal{\engitsversion}{draft}}{Entwurf, }{\engitsversion, }}{}
+      \engitsdate
+    \end{flushright}
+  \end{minipage}
+  \normalsize
+}
+\fancyfoot[RE,RO]{
+  \small
+  \iflanguage{english}{page \thepage {} of \pageref{LastPage}}{}
+  \iflanguage{german}{Seite \thepage {} von \pageref{LastPage}}{}
+  \normalsize
+}
+
+
+\makeatother
+\usepackage{babel}
+
+% various useful macros
+
+\newcommand\comment[2]{{\color{red}{\bf#1}\it#2}}
+
+\newcommand\FTP[1]{{\color{red}\it#1}}
+\newcommand\OG[1]{{\color{blue}\it#1}}
+
+\newcommand\esa{{\it ESA}\xspace}
+\newcommand\ruag{{\it RUAG Space}\xspace}
+\newcommand\estec{{\it ESTEC}\xspace}
+\newcommand\engits{{\it enGits GmbH}\xspace}
+\newcommand\numrax{{\it numrax GmbH}\xspace}
+\newcommand\engrid{{\it enGrid}\xspace}
+\newcommand\drnum{{\it DrNUM}\xspace}
+\newcommand\occ{{\it Open~CASCADE}\xspace}
+\newcommand\brl{{\it BRL-CAD}\xspace}
+\newcommand\openfoam{{\it OpenFOAM\textregistered}\xspace}
+\newcommand\offn{\openfoam\footnote{{\it OPENFOAM\textregistered} is a registered trade mark of {\it OpenCFD\textregistered Limited}, the producer of the OpenFOAM software.}\xspace}
+\newcommand\lke{{\it LKE}\xspace}
+
+\definecolor{shadecolor}{rgb}{1,1,0}
+
+\newcommand{\rework}[1]{\todo[color=yellow,inline]{{\bf Rework?}: #1}}
+
+\newcommand{\references}{
+\begin{flushleft}
+\bibliographystyle{engits}
+\addcontentsline{toc}{section}{\hspace{10mm}References}
+\bibliography{engits}
+\par\end{flushleft}
+}
+
+\newcommand{\figref}[1]{{\bf Figure \ref{#1}}}
+
+\newcommand{\dV}{{\rm d}V}
+\newcommand{\dA}{{\rm d}A}
+\newcommand{\ds}{{\rm d}s}
+\newcommand{\dx}{{\rm d}x}
+\newcommand{\dP}{{\rm d}p}
+\newcommand{\dT}{{\rm d}T}
+\newcommand{\dr}{{\rm d}\rho}
+
+\newcommand{\Res}{{\rm Res}}
+\newcommand{\res}{{\rm res}}
+\newcommand{\N}[1]{{N_{\rm #1}}}
+\newcommand{\Ni}[2]{{N_{{\rm #1},#2}}}
+\newcommand{\Vi}{{(\Delta V)}_i}
+\renewcommand{\div}{{\rm div}}
+\newcommand{\grad}{{\rm grad\,}}
+
+\newcommand{\vq}{\vec{q}}
+
+\newcommand{\pdd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pddd}[2]{\frac{\partial^2 #1}{{\partial #2}^2}}
+\newcommand{\fracB}[2]{\fracwithdelims(){#1}{#2}}
+\newcommand{\tensor}[1]{\underline{\underline{#1}}}
+
+\newcommand{\qfrom}{{\tilde{\vq}^\leftarrow}_{(i,j)}}
+\newcommand{\qave}{{\tilde{\vq}^\leftrightarrow}_{(i,j)}}
+\newcommand{\qto}{{\tilde{\vq}^\rightarrow}_{(i,j)}}
+
+\newcommand{\vint}{\int\limits_V}
+%\newcommand{\vint}{\underset{V}{\int}}
+\newcommand{\sint}{\oint\limits_{\partial V}}
+\newcommand{\comma}{\quad,\quad}
+
+\newcommand{\IR}{{\rm T_{r,h\rightarrow H}}}
+\newcommand{\IhH}{{\rm T_{h\rightarrow H}}}
+\newcommand{\IHh}{{\rm T_{H\rightarrow h}}}
+
+\renewcommand{\textfraction}{0.0}
+\renewcommand{\topfraction}{0.8}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\floatpagefraction}{0.35}
+
+\newcommand{\tickedbox}{\makebox[0pt][l]{$\square$}\raisebox{.15ex}{\hspace{0.1em}$\checkmark$}}
+\newcommand{\emptybox}{\makebox[0pt][l]{$\square$}\hspace{0.97em}}
+\newcommand{\ticked}{$\checkmark$}
+
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+\newcommand\engitsversion{draft}
+\newcommand\engitstitle{DrNUM User's Guide}
+\newcommand\engitstitlesmall{\engitstitle}
+\newcommand\engitstitlebox{\engitstitle}
+\newcommand\engitsdate{\today}
+
+\selectlanguage{english}
+\makeengitstitle
+\begin{engitstoc}
+\tableofcontents{}
+\end{engitstoc}
+\clearpage
+
+%%%% MAIN %%%%
+
+\end{document}

@@ -1,0 +1,325 @@
+\newcommand\engitsversion{2}
+\newcommand\engitsauthor{Dr.-Ing. O. Gloth}
+\newcommand\engitstitle{Proposal: Customisation of enGrid for Multiple Volumes and In-House Solvers}
+\newcommand\engitstitlesmall{\engitstitle}
+\newcommand\engitstitlebox{\engitstitle}
+\newcommand\engitsdate{\today}
+\newcommand\customerlogo{logo_bios.jpg}
+\newcommand\customerlogosize{70mm}
+\selectlanguage{english}
+\makeengitstitle
+\begin{engitstoc}
+\tableofcontents{}
+\end{engitstoc}
+\clearpage
+
+
+%\approval
+%\approvalline{F. T. Pronk}{reviewer}
+%\approvalline{O. Gloth}{bystander}
+%\approvalend
+
+
+
+% beginning of LaTeX source code
+% Here are a few useful macros for this document:
+
+\newcommand{\bios}{{\it BIOS BIOENERGIESYSTEME GmbH}\xspace}
+\newcommand{\snappy}{{\it snappyHexMesh}\xspace}
+
+% end of LaTeX source code
+\clearpage
+\section{Summary}
+
+This document describes the proposed work to customise the open-source mesh generation tool \engrid to meet the specific needs of the company \bios in Austria. \engrid has been developed by \engits and is a general pre-processing tool for CFD\footnote{computational fluid dynamics} applications. Special emphasis has been put on supporting the open-source CFD package \openfoam\footnote{OPENFOAM®  is a registered trademark of OpenCFD Limited, the producer of the OpenFOAM software.}.
+
+\bios has contacted \engits in order to help with the development of an \openfoam based open-source process chain for CFD calculations. A major step in this process is the automatic and reliable meshing of complex geometries with multiple volumes. Volumes can represent fluid or solid regions. Many of the target applications will involve the simulation of conjugate heat transfer problems. \engrid is a good starting point for such a development, also because it supports an-isotropic layers in order to accurately resolve velocity of temperature boundary layers.
+
+The document consists of a technical part (section \ref{sec:technical}) and an organisational and financial part (section \ref{sec:financial}).
+
+\clearpage
+\section{Technical Proposal \label{sec:technical}}
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=47.625mm, height=102.65833333333332mm]{images/image_01.jpeg}
+    \hspace{2mm}
+    \includegraphics[width=35.18958333333333mm, height=102.65833333333332mm]{images/image_02.jpeg}
+    \caption{wood burning stove }
+    \label{fig:Stove}
+  \end{center}
+\end{figure}
+
+The main area of application of the described developments will be pre-processing for complex geometries of wood burning stoves and other wood based combustion systems. Figure \ref{fig:Stove} illustrates the complexity of such a geometry with the different volumes of the domain shown in different colours. Another important feature for geometries like the one in figure \ref{fig:Stove} are baffles which are not yet supported by \engrid. In the following text all meshing related development work will be referred to as work package one (WP-1) which is described in detail in paragraph \ref{sec:wp1}.
+
+In a second step \engrid shall be extended to serve as a GUI\footnote{graphical user interface} for in-house CFD codes of \bios which are based on \openfoam. In the following text all GUI development work will be referred to as work package two (WP-2) which is described in detail in paragraph \ref{sec:wp2}.
+
+\clearpage
+\subsection{WP-1: Multiple Volume and Baffle Meshing \label{sec:wp1}}
+
+\subsubsection{Process Imperfect Geometries}
+
+At the moment \engrid requires a triangulated geometry which is watertight as input. This geometry has to represent the domain to be meshed (i.e. the fluid domain for normal CFD applications). Many CAD programs offer export functionality for such geometries as STL\footnote{STL file format: http://en.wikipedia.org/wiki/STL\_(file\_format)} files. Figure \ref{fig:stl} shows an example of such a geometry.
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=100.80624999999999mm, height=65.88125mm]{images/image_03.png}
+    \caption{triangulated representation of a quarter geometry of a launch vehicle }
+    \label{fig:stl}
+  \end{center}
+\end{figure}
+
+Unfortunately the quality of the STL export varies and in many cases a watertight domain cannot be guaranteed. For the types of applications which \bios is interested in, a watertight domain is even more difficult to guarantee because of the multiple volumes and baffles which are required.
+
+For this reason we propose to extend \engrid in order to be able to handle input geometries of a lower quality. We plan to use an approach which is similar, but not identical, to the approach being used by the \snappy\footnote{see http://www.openfoam.org/docs/user/snappyHexMesh.php} utility from \openfoam. Instead of snapping nodes to surfaces we plan to cut a background volume mesh at the exact position of a provided triangulated surface.  Snapping will only be required for so called feature edges. Feature edges are edges describing sharp features in the geometry. For this snapping procedure \engrid uses {\it CGAL}\footnote{see https://www.cgal.org} and it is already in use at the moment of writing this document. The result of this process will be an exact representation of the surface at the cost of very low quality triangles. This, however, is perfectly acceptable because the resulting surface mesh will be used as starting point for the unstructured meshing process; it is not the final mesh like in the case of \snappy. Figure \ref{fig:cut} illustrates the planned process.
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=65.88125mm, height=65.88125mm]{images/image_04.png}
+    \hspace{2mm}
+    \includegraphics[width=66.14583333333333mm, height=66.14583333333333mm]{images/image_05.png}
+    \hspace{2mm}
+    \includegraphics[width=66.675mm, height=66.675mm]{images/image_06.png}
+    \hspace{2mm}
+    \includegraphics[width=67.73333333333333mm, height=67.73333333333333mm]{images/image_07.png}
+    \caption{2D illustration of cutting process }
+    \label{fig:cut}
+  \end{center}
+\end{figure}
+
+The following paragraphs describe in brief the required developments for this process.
+
+\paragraph{Efficient Initial Meshing}
+
+The above described approach of cutting surfaces requires an initial volume mesh, which covers at least the whole domain and is sufficiently refined in regions of interest. An octree based refinement algorithm is well suited for this purpose. \engrid already has an octree data-structure, but this data-structure is not efficient enough for the desired algorithm. For this reason a more efficient octree data structure has to be written. An alternative approach could be to use a 3D triangulation containing all nodes of the provided STL geometry. The downside of this approach, however, could be that it is more susceptible to holes in the STL geometry. Which approach is better suited will be determined during the project.
+
+\paragraph{Cut Volume Mesh}
+
+Once the initial volume mesh has been created, it needs to be converted into a purely tetrahedral grid. This does not mean that the end product of the meshing process will be a purely tetrahedral grid. The volume mesh which will be generated during this phase of the meshing process will be discarded once a watertight surface description has been established.
+
+In order to establish a watertight surface, all edges which cross the original STL surface will be cut at the intersection point with the surface (see also figure \ref{fig:cut}). The newly create point will be reconnected to its neighbours thus creating additional tetrahedra. The cutting process will be repeated until no more edges exist in the mesh which cross the STL geometry. It is, however, required to provide an accuracy to ensure termination of this process.
+
+\paragraph{Extract Surface Mesh}
+
+After the cutting stage a watertight surface mesh can be extracted by simply taking all triangles where all nodes are located on the the surface with a given accuracy, This accuracy has to be the same which has been used for the cutting procedure.
+
+\paragraph{Snap Extracted Surface}
+
+After the surface mesh has been extracted, it is possible that certain features of the original geometry are not well represented. If this happens, the nodes which are closest to feature edges of the geometry will be snapped onto those edges. CGAL will be used for this procedure and it has already proven to be very fast and reliable for this purpose.
+
+\paragraph{Classify Patches Topologically \label{sec:topo}}
+
+Once the surface description has been build it needs to be investigated in order to define the topology of the volume mesh. Edges of the surface triangulation can have several types:
+
+\begin{enumerate}
+\item {\bf boundary edges}\\
+Boundary edges only belong to exactly one triangle.
+\item {\bf normal edges}\\
+Normal edges are part of exactly two triangles and the angle between the normal vectors of these triangles is below the feature angle threshold.
+\item {\bf feature edges}\\
+Feature edges are part of exactly two triangles but the angle between the normal vectors of these triangles is above the feature angle threshold.
+\item {\bf patch limit edges}\\
+Patch limit edges are part of exactly two triangles but the two adjacent triangles belong to two different boundary conditions.
+\end{enumerate}
+Once the type of all edges has been computed, baffle patches or patches which connect two different volumes can be created. Figures \ref{fig:non-manifold} and \ref{fig:baffles} illustrate such patches. The different edge types are marked as follows:
+
+\begin{enumerate}
+  \item \textcolor{Blue}{boundary edges are blue}
+  \item \textcolor{Gray}{normal edges are grey}
+  \item \textcolor{Red}{feature edges are red}
+  \item \textcolor{Green}{patch limit edges are green}
+\end{enumerate}
+As a next step descriptions of all volumes can be made; a volume is described by the set of its limiting patches and the orientation of all patches. This is the same description which is already available within \engrid for manual input. The goal of this step is to automatically create all these description and only leave a minimal requirement for user interaction (e.g. to describe wall and in- and out-flow patches).
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=113.24166666666666mm, height=78.58125mm]{images/image_08.png}
+    \caption{surface connecting two volumes }
+    \label{fig:non-manifold}
+  \end{center}
+\end{figure}
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[width=111.65416666666665mm, height=103.1875mm]{images/image_09.png}
+    \caption{attached baffle (left) and detached baffle (right) }
+    \label{fig:baffles}
+  \end{center}
+\end{figure}
+
+\clearpage
+\subsubsection{Baffles}
+
+Baffles are surfaces (or patches) which do not represent a boundary of the domain; the fluid domain is on either side of a baffle surface and consequently wall boundary conditions have to be imposed on either side as well.
+
+\paragraph{Meshing of Non-Manifold Patches}
+
+The surface meshing algorithm can be extended to handle non-manifold patches like the ones shown in figures \ref{fig:non-manifold} and \ref{fig:baffles}.
+
+\paragraph{Duplicate Baffle Patches}
+
+For the stage of volume meshing baffle patches have to be duplicated and all adjacent patches need to be corrected. As a result the volume mesher can be called with a watertight surface description.
+
+\subsubsection{Multiple Volumes}
+
+\engrid and \openfoam already support multiple volumes or regions within the same mesh. To make use of this feature, however, a lot of user interaction and manual input is required. At the end of this activity, this process should be handled by \engrid as automatically as possible.
+
+\paragraph{Extract Volume Information}
+
+After the topological classification of all patches (see paragraph \ref{sec:topo}, the description of all volumes can be created automatically. The user can afterwards review the created volumes and specify what they represent (e.g. fluid or solid). If required small adjustments can also be made before the final volume grid will be created.
+
+\paragraph{Export Volume Information}
+
+After the mesh has been created it needs to be exported to \openfoam. Since all volume information is available within \engrid, the mesh will be exported to \openfoam with the volume information. Patches connecting different volume (e.g. in a conjugate heat transfer simulation) will have the correct description in the \openfoam boundary file.
+
+\clearpage
+\subsection{WP-2: GUI for BIOS in-house solvers \label{sec:wp2}}
+
+\engrid offers a template mechanism to create user interfaces for \openfoam or other CFD solvers. As part of this project we will create templates for three different in-house solvers from \bios. The goal is that \bios will be in a position to implement further user interfaces on their own with minimal support from \engits.
+
+\subsubsection{Definition of Solvers and Parameters}
+
+As a first step the nature of the solvers and all desired input parameters have to be defined. This will be done interactively between \engits and \bios.
+
+\subsubsection{Implementation of Templates}
+
+Once the solvers have been sufficiently analysed and all input parameters are defined the templates will be implemented.
+
+\subsubsection{Implementation of Changes}
+
+The solver templates will be presented during a phone conference. According to past experience change request will arise which will be implemented before the project can be closed.
+
+\clearpage
+\section{Financial and Organisational Proposal \label{sec:financial}}
+
+\subsection{Costs per Work Package}
+
+The following table shows the estimated effort in hours and the associated costs per work package with an hourly rate of 90 €/h. The normal hourly rate for support and development work is 100 €/h; due to the large extend of the proposed work we are able to offer a discount of 10\% on our normal rate.
+
+\textbf{In the case that both work packages will be ordered a financial discount of 8\% will be given, resulting in a fixed price of 40,000.00 € for the complete package (excluding travelling expenses).}
+
+
+\begin{tabular}{|p{31.432499999999997mm}|p{23.574375mm}|p{30.956249999999997mm}|p{39.528749999999995mm}|}
+\hline
+
+\begin{minipage}[t]{31.432499999999997mm}
+\linespread{1.0}\selectfont
+\centering{\textit{\textbf{work package}}}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{23.574375mm}
+\linespread{1.0}\selectfont
+\centering{\textit{\textbf{hours}}}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{30.956249999999997mm}
+\linespread{1.0}\selectfont
+\centering{\textit{\textbf{costs}}}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{39.528749999999995mm}
+\linespread{1.0}\selectfont
+\centering{\textit{\textbf{remarks}}}\linespread{1.3}\selectfont
+\end{minipage}
+\\
+\hline
+
+\begin{minipage}[t]{31.432499999999997mm}
+\linespread{1.0}\selectfont
+\centering{WP-1}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{23.574375mm}
+\linespread{1.0}\selectfont
+\raggedleft{360}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{30.956249999999997mm}
+\linespread{1.0}\selectfont
+\raggedleft{32,400.00 €}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{39.528749999999995mm}
+\linespread{1.0}\selectfont
+\centering{position 1 of the offer}\linespread{1.3}\selectfont
+\end{minipage}
+\\
+\hline
+
+\begin{minipage}[t]{31.432499999999997mm}
+\linespread{1.0}\selectfont
+\centering{WP-2}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{23.574375mm}
+\linespread{1.0}\selectfont
+\raggedleft{120}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{30.956249999999997mm}
+\linespread{1.0}\selectfont
+\raggedleft{10,800.00 €}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{39.528749999999995mm}
+\linespread{1.0}\selectfont
+\centering{position 2 of the offer}\linespread{1.3}\selectfont
+\end{minipage}
+\\
+\hline
+
+\begin{minipage}[t]{31.432499999999997mm}
+\linespread{1.0}\selectfont
+\centering{\textbf{total}}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{23.574375mm}
+\linespread{1.0}\selectfont
+\raggedleft{\textbf{480}}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{30.956249999999997mm}
+\linespread{1.0}\selectfont
+\raggedleft{\textbf{43,200.00 €}}\linespread{1.3}\selectfont
+\end{minipage}
+& 
+\begin{minipage}[t]{39.528749999999995mm}
+\linespread{1.0}\selectfont
+\raggedleft{\textbf{}}\linespread{1.3}\selectfont
+\end{minipage}
+\\
+\hline
+\end{tabular}
+
+
+\subsection{Meetings}
+
+We have foreseen three meetings for this project:
+
+\begin{enumerate}
+  \item {\bf Kick-Off Meeting}
+  \item {\bf Progress Meeting}\\(after completion of WP-1)
+  \item {\bf Close-Out Meeting}
+\end{enumerate}
+These meetings can be held in Graz or in Todtnau. Should the meetings be held in Graz we can offer a fixed price of 650 € for transport and accommodation of one person of \engits coming to Graz for a full day meeting. It might be beneficial to have two persons from \engits for the kick-off meeting, whereas for all other meetings one person should be sufficient. This would create a total of 2,600 € travelling costs in the case of all meetings being held in Graz. Meetings are listed as position 3 on the financial offer.
+
+Furthermore we think that regular telephone conferences would be beneficial. To make telephone conferences as beneficial as possible we recommend to use the desktop sharing software {\it TeamViewer}\footnote{see http://www.teamviewer.com}. The required licence for this software is already available at \engits which means that no additional costs will be created.
+
+\subsection{Project Plan}
+
+Figure \ref{fig:Gantt} shows a project plan of the intended developments. Please note that all dates in the project plan are to be understood relative to the actual kick-off. 
+
+
+\begin{figure}[h]
+  \begin{center}
+    \includegraphics[angle=90, height=190mm]{images/Gantt.pdf}
+    \caption{project plan }
+    \label{fig:Gantt}
+  \end{center}
+\end{figure}
+
