@@ -7,4 +7,4 @@ rm -f *.toc
 rm -f *.pdf
 rm -f *.dvi
 rm -f *~
-rm -f _main.tex
+rm -f _*.tex

@@ -31,7 +31,7 @@ def convertFiles():
     for fn in fns:
         if (not fn.startswith('_') and fn.endswith('.md')):
             md_file = os.path.join(path, fn)
-            tex_file = os.path.join(path, 'latex', fn.replace('.md', '.tex'))
+            tex_file = os.path.join(path, 'latex', '_' + fn.replace('.md', '.tex'))
             md_code = open(md_file, 'r').read()
             tex_code = subprocess.check_output(['pandoc', '-t', 'latex', md_file])
             level = getLevel(md_code)
@@ -53,10 +53,10 @@ def convertFiles():
 
 
 def assembleDocument(files):
-    buffer = open('_header.tex', 'r').read()
+    buffer = open('header.tex', 'r').read()
     files_buffer = ''
     for file_name in files:
-        files_buffer += '\\input{' + file_name + '}\n'
+        files_buffer += '\\input{_' + file_name + '}\n'
     buffer = buffer.replace('%%%% MAIN %%%%', files_buffer)
     with open('_main.tex', 'w') as f:
         f.write(buffer)
