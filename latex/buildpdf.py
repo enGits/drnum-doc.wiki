@@ -2,6 +2,17 @@ import subprocess
 import os
 
 
+def levelString(level):
+    return '<!--H{:d}-->'.format(level)
+
+
+def getLevel(md_code):
+    for i in range(1, 5):
+        if md_code.find(levelString(i)) >= 0:
+            return i
+    return 0
+
+
 def convertFiles():
     path = os.path.dirname(os.path.realpath(__file__))
     items = path.split('/')[:-1]
@@ -14,8 +25,20 @@ def convertFiles():
         if (not fn.startswith('_') and fn.endswith('.md')):
             md_file = os.path.join(path, fn)
             tex_file = os.path.join(path, 'latex', fn.replace('.md', '.tex'))
+            md_code = open(md_file, 'r').read()
             tex_code = subprocess.check_output(['pandoc', '-t', 'latex', md_file])
-            tex_code = '\\section{' + fn.replace('.md', '') + '}\n\n' + tex_code
+            level = getLevel(md_code)
+            sec_txt = None
+            if   level == 1:
+                sec_txt = 'section'
+            elif level == 2:
+                sec_txt = 'subsection'
+            elif level == 3:
+                sec_txt = 'subsubsection'
+            elif level == 4:
+                sec_txt = 'paragraph'
+            if sec_txt is not None:
+                tex_code = '\\' + sec_txt + '{' + fn.replace('.md', '') + '}\n\n' + tex_code
             with open(tex_file, 'w') as f:
                 f.write(tex_code)
             files.append(fn.replace('.md', ''))
@@ -23,8 +46,7 @@ def convertFiles():
 
 
 def assembleDocument(files):
-    with open('_header.tex', 'r') as f:
-        buffer = ''.join(f.readlines())
+    buffer = open('_header.tex', 'r').read()
     files_buffer = ''
     for file_name in files:
         files_buffer += '\\input{' + file_name + '}\n'
